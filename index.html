@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Betting Master - Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: rgba(22, 27, 34, 0.6);
+            --text-main: #ffffff;
+            --text-muted: #8b949e;
+            --accent-green: #00e676;
+            --accent-red: #ff5252;
+            --accent-blue: #3b82f6;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f0f4f9;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border-color: rgba(0, 0, 0, 0.05);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+        input, textarea, .selectable { -webkit-user-select: text; user-select: text; }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            
+            transition: background-color 0.3s, color 0.3s;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* BACKGROUND GLOWS */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        body::before { top: -50px; left: -50px; background-color: rgba(59, 130, 246, 0.4); }
+        body::after { top: 30%; right: -50px; background-color: rgba(139, 92, 246, 0.3); }
+
+        /* BOTTOM NAVIGATION */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: var(--card-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-color);
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 12px 0 calc(20px + env(safe-area-inset-bottom)) 0; z-index: 900;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); text-decoration: none; font-size: 0.75rem; gap: 4px; font-weight: 500; transition: color 0.2s; }
+        .nav-item.active { color: var(--accent-blue); }
+        .nav-item svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+        .nav-item.active svg { stroke-width: 2; }
+
+        /* HEADER */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: max(16px, env(safe-area-inset-top)) 20px 16px 20px;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--accent-red);
+            box-shadow: 0 0 8px var(--accent-red);
+        }
+        .status-dot.connected {
+            background-color: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+        }
+
+        .settings-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* DASHBOARD CONTENT */
+        .container { padding: 20px; }
+        
+        .section-title {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .bankrolls-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* CARD STYLE (Glassmorphism) */
+        .card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: slideUpFade 0.4s ease-out forwards;
+        }
+        .card:active { transform: scale(0.97); }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            background-color: var(--accent-blue);
+            border-top-left-radius: 16px;
+            border-bottom-left-radius: 16px;
+        }
+        .card.montante::before { background-color: #f78166; }
+        .card.positive::before { background-color: var(--accent-green); }
+        .card.negative::before { background-color: var(--accent-red); }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .card-title { font-size: 1.2rem; font-weight: 600; }
+        .card-type {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background-color: var(--border-color);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .card-body {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 12px;
+        }
+        .balance { font-size: 1.8rem; font-weight: 700; }
+        .balance-info { text-align: right; font-size: 0.85rem; color: var(--text-muted); }
+        
+        /* PROGRESS BAR */
+        .progress-container { width: 100%; margin-top: 10px; }
+        .progress-bar-bg {
+            height: 6px;
+            background-color: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+        .progress-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; background-color: var(--accent-blue); }
+        .progress-labels { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-top: 5px; }
+
+        /* CARD OPTIONS MENU */
+        .card-options-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s, color 0.2s;
+        }
+        .card-options-btn:active { background: rgba(255,255,255,0.1); color: var(--text-main); }
+        .card-options-menu {
+            position: absolute;
+            top: 45px;
+            right: 15px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .card-options-menu.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .card-options-menu button {
+            background: transparent;
+            border: none;
+            padding: 12px 20px;
+            text-align: left;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .card-options-menu button:active { background: rgba(255,255,255,0.05); }
+        .card-options-menu button svg { width: 16px; height: 16px; }
+
+        /* FAB */
+        .fab {
+            position: fixed;
+            bottom: 84px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.5);
+            border: none;
+            cursor: pointer;
+            z-index: 800;
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fab:active { transform: scale(0.9); }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background-color: var(--card-bg);
+            width: 100%;
+            border-radius: 20px 20px 0 0;
+            padding: 24px 24px 40px 24px;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-close {
+            background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;
+        }
+
+        /* FORMS */
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-muted); }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: var(--accent-blue); }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6, #60a5fa); color: #fff; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3); }
+        .btn-success { background: linear-gradient(135deg, #00e676, #34d399); color: #000; box-shadow: 0 4px 15px rgba(0, 230, 118, 0.3); }
+        .btn-outline { background-color: transparent; border: 1px solid var(--border-color); color: var(--text-main); backdrop-filter: blur(5px); }
+        .btn-danger { background: linear-gradient(135deg, #ff5252, #f87171); color: #fff; box-shadow: 0 4px 15px rgba(255, 82, 82, 0.3); }
+
+        .hidden { display: none !important; }
+
+        /* MASTER DASHBOARD */
+        .dashboard-global {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 25px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .dashboard-header { display: flex; justify-content: space-between; align-items: flex-end; }
+        .master-capital { font-size: 2.2rem; font-weight: 800; letter-spacing: -1px; }
+        .master-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .dashboard-stats-row { display: flex; justify-content: space-between; padding-top: 15px; border-top: 1px solid var(--border-color); }
+        .dashboard-stat-mini { display: flex; flex-direction: column; }
+        .dashboard-stat-mini span:first-child { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
+        .dashboard-stat-mini span:last-child { font-size: 1.1rem; font-weight: 700; }
+        
+        /* FILTERS */
+        .filter-toggle {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .filter-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-btn.active {
+            background: var(--accent-blue);
+            color: #fff;
+            font-weight: bold;
+        }
+
+        /* TOAST */
+        .toast-container {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1000;
+            display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 400px;
+        }
+        .toast {
+            background-color: var(--card-bg); border: 1px solid var(--border-color);
+            padding: 12px 16px; border-radius: 8px; box-shadow: var(--shadow);
+            color: var(--text-main); font-size: 0.9rem;
+            display: flex; align-items: center; gap: 10px;
+            animation: slideDown 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+        }
+        .toast.success { border-left: 4px solid var(--accent-green); }
+        .toast.error { border-left: 4px solid var(--accent-red); }
+        @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+    
+        /* SAFE AREAS & NATIVE FEEL */
+        body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); animation: pageFadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes pageFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        body.fade-out { opacity: 0; transform: translateY(-10px); transition: opacity 0.25s, transform 0.25s; }
+        
+        /* SKELETON LOADER */
+        .skeleton { background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 75%); background-size: 200% 100%; animation: skeletonLoading 1.5s infinite; color: transparent !important; border-color: transparent !important; }
+        .skeleton * { visibility: hidden; }
+        @keyframes skeletonLoading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        /* PWA BOTTOM SHEET */
+        .pwa-sheet {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: var(--card-bg);
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border-top-left-radius: 24px; border-top-right-radius: 24px;
+            padding: 24px 20px calc(24px + env(safe-area-inset-bottom)) 20px;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+            z-index: 2000;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            display: flex; flex-direction: column; gap: 15px;
+        }
+        .pwa-sheet.active { transform: translateY(0); }
+        .pwa-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+            z-index: 1999; opacity: 0; pointer-events: none;
+            transition: opacity 0.4s;
+        }
+        .pwa-overlay.active { opacity: 1; pointer-events: all; }
+
+        .nav-item:active { transform: scale(0.9); opacity: 0.7; }
+        .btn:active { opacity: 0.8; }
+
+    </style>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#050505">
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <span class="status-dot" id="api-status"></span>
+            Betting Master
+        </div>
+        <button class="settings-btn" onclick="location.href='parametres.html'">
+            <svg style="width:24px;height:24px;fill:currentColor;" viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+        </button>
+    </header>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="container">
+        <!-- Master Dashboard -->
+        <div class="dashboard-global">
+            <div class="dashboard-header">
+                <div>
+                    <div class="master-label">Capital Total Actif</div>
+                    <div class="master-capital" id="global-capital">--</div>
+                </div>
+            </div>
+            <div class="dashboard-stats-row">
+                <div class="dashboard-stat-mini">
+                    <span>Bénéfice Net</span>
+                    <span id="global-profit">--</span>
+                </div>
+                <div class="dashboard-stat-mini" style="text-align: right;">
+                    <span>Réussite Globale</span>
+                    <span id="global-winrate" style="color: var(--accent-blue);">--</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h2 class="section-title" style="margin-bottom: 0;">Portefeuilles</h2>
+            <div class="filter-toggle">
+                <button id="btn-filter-active" class="filter-btn active" onclick="setFilter('active')">Actifs</button>
+                <button id="btn-filter-archived" class="filter-btn" onclick="setFilter('archived')">Archivés</button>
+            </div>
+        </div>
+        
+        <div class="bankrolls-list" id="bankrolls-list">
+            <!-- Cards will be injected here via JS -->
+            <p style="text-align: center; color: var(--text-muted); margin-top: 20px;">Chargement...</p>
+        </div>
+    </div>
+
+    <!-- Modal Delete -->
+    <div class="modal-overlay" id="delete-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); z-index: 1050; justify-content: center; align-items: center; opacity: 1; pointer-events: auto;">
+        <div style="background: var(--card-bg); padding: 24px; border-radius: 12px; width: 90%; max-width: 400px; border: 1px solid var(--accent-red);">
+            <h3 style="margin-bottom: 15px; color: var(--accent-red);">Supprimer le portefeuille ?</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">Cette action est irréversible et supprimera également tout l'historique de paris associé.</p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-outline" onclick="closeDelete()">Annuler</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="fab" onclick="openModal()">+</button>
+
+    <!-- Modal Ajouter Bankroll -->
+    <div class="modal-overlay" id="add-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nouveau Portefeuille</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <form id="add-bankroll-form">
+                <div class="form-group">
+                    <label>Nom du portefeuille</label>
+                    <input type="text" id="br-nom" required placeholder="ex: Tennis Pro">
+                </div>
+                
+                <div class="form-group">
+                    <label>Type de stratégie</label>
+                    <select id="br-type" onchange="toggleFormFields()">
+                        <option value="normal">Normal (Flat Betting)</option>
+                        <option value="montante">Montante (Paliers)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Devise</label>
+                    <select id="br-devise">
+                        <option value="CDF">CDF (Fc)</option>
+                        <option value="USD">USD ($)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="XAF">XAF (FCFA)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Solde de départ</label>
+                    <input type="number" id="br-capital" step="0.01" required placeholder="0.00">
+                </div>
+
+                <!-- Normal Specific -->
+                <div id="fields-normal">
+                    <div class="form-group">
+                        <label>Solde à atteindre (Objectif)</label>
+                        <input type="number" id="br-objectif" step="0.01" placeholder="Optionnel">
+                    </div>
+                </div>
+
+                <!-- Montante Specific -->
+                <div id="fields-montante" class="hidden">
+                    <div class="form-group">
+                        <label>Objectif de croissance global</label>
+                        <input type="number" id="br-montante-objectif" step="0.01" placeholder="Solde final visé">
+                    </div>
+                    <div class="form-group" style="display: flex; gap: 10px;">
+                        <div style="flex: 1;">
+                            <label>Cote min</label>
+                            <input type="number" id="br-cotemin" step="0.01" placeholder="1.50">
+                        </div>
+                        <div style="flex: 1;">
+                            <label>Cote max</label>
+                            <input type="number" id="br-cotemax" step="0.01" placeholder="2.20">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success">Créer le portefeuille</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PWA Install Prompt -->
+    <div class="pwa-overlay" id="pwa-overlay" onclick="closePwaPrompt()"></div>
+    <div class="pwa-sheet" id="pwa-prompt">
+        <div style="width: 40px; height: 5px; background: var(--text-muted); border-radius: 10px; margin: 0 auto 10px auto;"></div>
+        <h3 style="font-size: 1.3rem; margin-bottom: 5px; text-align: center;">Installer l'App</h3>
+        <p style="color: var(--text-muted); font-size: 0.95rem; text-align: center; margin-bottom: 10px;">
+            Ajoutez Betting Master à votre écran d'accueil pour y accéder plus rapidement, hors-ligne et en plein écran.
+        </p>
+        <button class="btn btn-primary" id="btn-install-pwa" style="width: 100%;">Installer maintenant</button>
+        <button class="btn btn-outline" style="width: 100%; border: none; margin-top: -5px;" onclick="closePwaPrompt()">Pas maintenant</button>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item active">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            Accueil
+        </a>
+        <a href="historique.html" class="nav-item">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            Historique
+        </a>
+        <a href="coach.html" class="nav-item">
+            <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+            Coach IA
+        </a>
+        <a href="parametres.html" class="nav-item">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-2.82.33 1.65 1.65 0 0 0-.1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-2.82 1.65 1.65 0 0 0-1.51-.1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 2.82-.33 1.65 1.65 0 0 0 .1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 2.82 1.65 1.65 0 0 0 1.51.1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            Réglages
+        </a>
+    </nav>
+
+    <script src="db.js"></script>
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js');
+            });
+        }
+        
+        // NATIVE FEEL SCRIPT
+        const hapticLight = () => { if(navigator.vibrate) navigator.vibrate(15); };
+        const hapticSuccess = () => { if(navigator.vibrate) navigator.vibrate([20, 50, 20]); };
+        const hapticError = () => { if(navigator.vibrate) navigator.vibrate([50, 50, 50]); };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.nav-item, .btn, .back-btn, .fab, .card').forEach(el => {
+                el.addEventListener('click', () => hapticLight(), {passive: true});
+            });
+
+            document.querySelectorAll('a[href]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const href = link.getAttribute('href');
+                    if (href && !href.startsWith('#') && link.getAttribute('target') !== '_blank') {
+                        e.preventDefault();
+                        hapticLight();
+                        document.body.classList.add('fade-out');
+                        setTimeout(() => { window.location.href = href; }, 200);
+                    }
+                });
+            });
+        });
+
+    </script>
+    <script>
+        // Utilities
+        const formatCurrency = (amount, currency) => {
+            return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currency }).format(amount);
+        };
+        const vibrate = (pattern) => { if (navigator.vibrate) navigator.vibrate(pattern); };
+
+        const showToast = (message, type = 'success') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        };
+
+        const loadTheme = async () => {
+            const theme = await window.dbAPI.getSetting('theme', 'dark');
+            document.documentElement.setAttribute('data-theme', theme);
+        };
+
+        const closeAllMenus = () => {
+            document.querySelectorAll('.card-options-menu').forEach(m => m.classList.remove('active'));
+        };
+
+        const toggleCardOptions = (e, id) => {
+            e.stopPropagation();
+            const menu = document.getElementById(`menu-${id}`);
+            const isAlreadyActive = menu.classList.contains('active');
+            closeAllMenus();
+            if (!isAlreadyActive) {
+                menu.classList.add('active');
+                vibrate(15);
+            }
+        };
+
+        // Close menu when clicking outside
+        document.addEventListener('click', closeAllMenus);
+
+        const checkApiStatus = async () => {
+            const apiKey = await window.dbAPI.getSetting('api_key', '');
+            const dot = document.getElementById('api-status');
+            if (apiKey && apiKey.length > 10) {
+                dot.classList.add('connected');
+            } else {
+                dot.classList.remove('connected');
+            }
+        };
+
+        let editingBankrollId = null;
+
+        // Modal Logic
+        const openModal = () => {
+            document.getElementById('add-modal').querySelector('h3').innerText = "Nouveau Portefeuille";
+            document.getElementById('add-modal').classList.add('active');
+        };
+        const closeModal = () => {
+            document.getElementById('add-modal').classList.remove('active');
+            document.getElementById('add-bankroll-form').reset();
+            document.getElementById('br-type').disabled = false;
+            document.getElementById('br-devise').disabled = false;
+            editingBankrollId = null;
+        };
+        
+        const toggleFormFields = () => {
+            const type = document.getElementById('br-type').value;
+            const fieldsNormal = document.getElementById('fields-normal');
+            const fieldsMontante = document.getElementById('fields-montante');
+            
+            if (type === 'normal') {
+                fieldsNormal.classList.remove('hidden');
+                fieldsMontante.classList.add('hidden');
+            } else {
+                fieldsNormal.classList.add('hidden');
+                fieldsMontante.classList.remove('hidden');
+            }
+        };
+
+        let currentFilter = 'active';
+
+        const setFilter = (filter) => {
+            currentFilter = filter;
+            document.getElementById('btn-filter-active').classList.remove('active');
+            document.getElementById('btn-filter-archived').classList.remove('active');
+            document.getElementById(`btn-filter-${filter}`).classList.add('active');
+            renderBankrolls();
+        };
+
+        // Rendering
+        const renderBankrolls = async () => {
+            const list = document.getElementById('bankrolls-list');
+            try {
+                const bankrolls = await window.dbAPI.getBankrolls();
+                list.innerHTML = '';
+                
+                if (bankrolls.length === 0) {
+                    list.innerHTML = '<p style="text-align: center; color: var(--text-muted); margin-top: 20px;">Aucun portefeuille pour le moment. Cliquez sur + pour commencer.</p>';
+                }
+
+                // Super Dashboard calculations
+                let totalCapital = 0;
+                let totalProfit = 0;
+                let totalBets = 0;
+                let totalWon = 0;
+                const allParis = await window.dbAPI.getAllParis();
+
+                for(let br of bankrolls) {
+                    // Convert to base currency conceptually. For simplicity, just sum assuming same currency or standard logic.
+                    // To keep it simple, we just sum up regardless of currency, or we could add FX rates.
+                    // Given they can be mixed, we just sum the raw numbers and display "MIXED" if currencies differ, or just the main one.
+                    // Let's just sum for now.
+                    // Only include active bankrolls in total capital
+                    if (!br.estArchive) {
+                        totalCapital += br.capitalActuel;
+                    }
+                    // Profit includes all bankrolls (active + archived)
+                    totalProfit += (br.capitalActuel - br.capitalInitial);
+                }
+                
+                for(let pari of allParis) {
+                    if (pari.statut === 'gagne') totalWon++;
+                    if (pari.statut !== 'en_cours') totalBets++;
+                }
+
+                document.getElementById('global-capital').innerText = totalCapital.toLocaleString('fr-FR', {maximumFractionDigits:2});
+                document.getElementById('global-profit').innerText = (totalProfit >= 0 ? '+' : '') + totalProfit.toLocaleString('fr-FR', {maximumFractionDigits:2});
+                document.getElementById('global-profit').style.color = totalProfit >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+                
+                const winrate = totalBets > 0 ? ((totalWon / totalBets) * 100).toFixed(1) + '%' : '--';
+                document.getElementById('global-winrate').innerText = winrate;
+
+                const filtered = bankrolls.filter(br => {
+                    const isArchived = br.estArchive === true;
+                    return currentFilter === 'active' ? !isArchived : isArchived;
+                });
+
+                if (filtered.length === 0 && bankrolls.length > 0) {
+                    list.innerHTML = `<p style="text-align: center; color: var(--text-muted); margin-top: 20px;">Aucun portefeuille ${currentFilter === 'active' ? 'actif' : 'archivé'}.</p>`;
+                }
+
+                for (let index = 0; index < filtered.length; index++) {
+                    const br = filtered[index];
+                    const card = document.createElement('div');
+                    card.className = `card ${br.type}`;
+                    card.style.animationDelay = `${index * 0.08}s`;
+                    
+                    let statusClass = '';
+                    if (br.capitalActuel > br.capitalInitial) statusClass = 'positive';
+                    else if (br.capitalActuel < br.capitalInitial) statusClass = 'negative';
+                    if(statusClass) card.classList.add(statusClass);
+
+                    // Sparkline calculation
+                    let sparklineHtml = '';
+                    const brParis = allParis.filter(p => p.bankrollId === br.id && p.statut !== 'en_cours');
+                    brParis.sort((a,b) => new Date(a.date) - new Date(b.date)); // chronological
+                    const last10 = brParis.slice(-10);
+
+                    if (last10.length > 1) {
+                        let pts = [];
+                        let current = 0;
+                        const w = 100;
+                        const h = 30;
+                        pts.push({x:0, y:current});
+                        let min = 0; let max = 0;
+                        last10.forEach((p, i) => {
+                            if(p.statut === 'gagne') current += (p.mise * p.cote) - p.mise;
+                            else if(p.statut === 'perdu') current -= p.mise;
+                            else if(p.statut === 'cashout') current += (p.montantCashout || 0) - p.mise;
+                            pts.push({x: i+1, y: current});
+                            if(current < min) min = current;
+                            if(current > max) max = current;
+                        });
+                        
+                        const range = (max - min) || 1;
+                        const pathD = pts.map((pt, i) => {
+                            const nx = (pt.x / last10.length) * w;
+                            const ny = h - (((pt.y - min) / range) * h);
+                            return `${i===0?'M':'L'} ${nx} ${ny}`;
+                        }).join(' ');
+
+                        const color = current >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+                        
+                        sparklineHtml = `
+                        <div style="margin-top:15px; display:flex; justify-content:space-between; align-items:center; background: rgba(255,255,255,0.03); padding: 8px 12px; border-radius: 8px;">
+                            <span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">Trend (10 derniers)</span>
+                            <svg width="100" height="30" viewBox="0 0 100 30" style="overflow:visible;">
+                                <path d="${pathD}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>`;
+                    } else if (last10.length === 1) {
+                        sparklineHtml = `<div style="margin-top:15px; font-size:0.75rem; color:var(--text-muted);">1 pari terminé</div>`;
+                    } else {
+                        sparklineHtml = `<div style="margin-top:15px; font-size:0.75rem; color:var(--text-muted);">Aucun pari terminé</div>`;
+                    }
+
+                    // For Montante, append palier info
+                    let extraInfo = '';
+                    if (br.type === 'montante') {
+                        const palierData = await window.dbAPI.getMontantePalier(br.id);
+                        extraInfo = `<div style="margin-top: 10px; font-size: 0.9rem; color: #f78166;">Palier Actuel: <b>${palierData ? palierData.palierActuel : 1}</b></div>`;
+                    }
+
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span class="card-title">${br.nom}</span>
+                                <span class="card-type">${br.type}</span>
+                            </div>
+                            <button class="card-options-btn" onclick="toggleCardOptions(event, ${br.id})">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+                            </button>
+                            <div class="card-options-menu" id="menu-${br.id}">
+                                <button onclick="toggleArchiveBankroll(event, ${br.id})" style="color:var(--accent-blue)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"></path><polyline points="1 3 23 3 23 8 1 8 1 3"></polyline><polyline points="10 12 12 14 14 12"></polyline></svg>
+                                    ${br.estArchive ? 'Désarchiver' : 'Archiver'}
+                                </button>
+                                <button onclick="editBankroll(event, ${br.id})" style="color:var(--accent-green)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                    Éditer
+                                </button>
+                                <button onclick="deleteBankroll(event, ${br.id})" style="color:var(--accent-red)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                    Supprimer
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="balance">${formatCurrency(br.capitalActuel, br.devise)}</div>
+                            <div class="balance-info">Départ: ${formatCurrency(br.capitalInitial, br.devise)}</div>
+                        </div>
+                        ${sparklineHtml}
+                        ${extraInfo}
+                    `;
+
+                    card.onclick = () => {
+                        window.location.href = br.type === 'normal' ? `normal.html?id=${br.id}` : `montante.html?id=${br.id}`;
+                    };
+
+                    list.appendChild(card);
+                } // end for loop
+            } catch (err) {
+                console.error(err);
+                showToast("Erreur de chargement des données", "error");
+            }
+        };
+
+        // Form Submit
+        document.getElementById('add-bankroll-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const type = document.getElementById('br-type').value;
+            const cap = parseFloat(document.getElementById('br-capital').value);
+            
+            const bankroll = {
+                nom: document.getElementById('br-nom').value,
+                type: type,
+                devise: document.getElementById('br-devise').value,
+                capitalInitial: cap,
+                capitalActuel: cap,
+            };
+
+            if (type === 'normal') {
+                const obj = document.getElementById('br-objectif').value;
+                if(obj) bankroll.capitalObjectif = parseFloat(obj);
+            } else {
+                const obj = document.getElementById('br-montante-objectif').value;
+                if(obj) bankroll.capitalObjectif = parseFloat(obj);
+                
+                // Benefice and paliers are dynamically adjusted
+                bankroll.beneficeVise = null;
+                bankroll.paliersMax = null;
+                bankroll.coteMin = parseFloat(document.getElementById('br-cotemin').value) || 1.5;
+                bankroll.coteMax = parseFloat(document.getElementById('br-cotemax').value) || 2.5;
+            }
+
+            if (editingBankrollId) {
+                bankroll.id = editingBankrollId;
+                const existing = await window.dbAPI.getBankroll(editingBankrollId);
+                bankroll.capitalActuel = existing.capitalActuel;
+                bankroll.creeLe = existing.creeLe;
+                
+                try {
+                    await window.dbAPI.updateBankroll(bankroll);
+                    showToast("Portefeuille modifié avec succès !");
+                    closeModal();
+                    toggleFormFields();
+                    renderBankrolls();
+                } catch (err) {
+                    showToast("Erreur lors de la modification", "error");
+                }
+            } else {
+                try {
+                    await window.dbAPI.addBankroll(bankroll);
+                    showToast("Portefeuille créé avec succès !");
+                    closeModal();
+                    toggleFormFields();
+                    renderBankrolls();
+                } catch (err) {
+                    showToast("Erreur lors de la création", "error");
+                    console.error(err);
+                }
+            }
+        });
+
+        const editBankroll = async (e, id) => {
+            e.stopPropagation();
+            closeAllMenus();
+            editingBankrollId = id;
+            try {
+                const br = await window.dbAPI.getBankroll(id);
+                document.getElementById('br-nom').value = br.nom;
+                document.getElementById('br-type').value = br.type;
+                document.getElementById('br-type').disabled = true; // Empêche de changer le type
+                document.getElementById('br-devise').value = br.devise;
+                document.getElementById('br-devise').disabled = true; // Empêche de changer la devise
+                document.getElementById('br-capital').value = br.capitalInitial;
+                
+                toggleFormFields();
+                if(br.type === 'normal') {
+                    document.getElementById('br-objectif').value = br.capitalObjectif || '';
+                } else {
+                    document.getElementById('br-montante-objectif').value = br.capitalObjectif || '';
+                    document.getElementById('br-cotemin').value = br.coteMin || '';
+                    document.getElementById('br-cotemax').value = br.coteMax || '';
+                }
+                
+                document.getElementById('add-modal').querySelector('h3').innerText = "Modifier Portefeuille";
+                document.getElementById('add-modal').classList.add('active');
+            } catch(err) {
+                showToast("Erreur de chargement", "error");
+            }
+        };
+
+        const deleteBankroll = (e, id) => {
+            e.stopPropagation();
+            closeAllMenus();
+            document.getElementById('delete-modal').setAttribute('data-id', id);
+            document.getElementById('delete-modal').style.display = 'flex';
+        };
+
+        const toggleArchiveBankroll = async (e, id) => {
+            e.stopPropagation();
+            closeAllMenus();
+            try {
+                const br = await window.dbAPI.getBankroll(id);
+                br.estArchive = !br.estArchive;
+                await window.dbAPI.updateBankroll(br);
+                showToast(br.estArchive ? "Portefeuille archivé" : "Portefeuille désarchivé");
+                renderBankrolls();
+            } catch(err) {
+                showToast("Erreur d'archivage", "error");
+            }
+        };
+
+        const closeDelete = () => {
+            document.getElementById('delete-modal').style.display = 'none';
+        };
+
+        const confirmDelete = async () => {
+            const id = parseInt(document.getElementById('delete-modal').getAttribute('data-id'));
+            try {
+                await window.dbAPI.deleteBankroll(id);
+                showToast("Portefeuille supprimé");
+                closeDelete();
+                renderBankrolls();
+            } catch(err) {
+                showToast("Erreur lors de la suppression", "error");
+            }
+        };
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            checkApiStatus();
+            renderBankrolls();
+        });
+
+        // PWA Install Logic
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            // Toujours proposer l'installation au bout de 1.5s
+            setTimeout(() => {
+                document.getElementById('pwa-overlay').classList.add('active');
+                document.getElementById('pwa-prompt').classList.add('active');
+                if (typeof hapticLight === 'function') hapticLight();
+            }, 1500); 
+        });
+
+        const closePwaPrompt = () => {
+            document.getElementById('pwa-overlay').classList.remove('active');
+            document.getElementById('pwa-prompt').classList.remove('active');
+        };
+
+        document.getElementById('btn-install-pwa').addEventListener('click', async () => {
+            closePwaPrompt();
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    if (typeof hapticSuccess === 'function') hapticSuccess();
+                }
+                deferredPrompt = null;
+            }
+        });
+    </script>
+</body>
+</html>

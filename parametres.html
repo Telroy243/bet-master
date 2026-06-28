@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Betting Master - Paramètres</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: rgba(22, 27, 34, 0.6);
+            --text-main: #ffffff;
+            --text-muted: #8b949e;
+            --accent-green: #00e676;
+            --accent-red: #ff5252;
+            --accent-blue: #3b82f6;
+            --accent-orange: #f78166;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f0f4f9;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border-color: rgba(0, 0, 0, 0.05);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+        input, textarea, .selectable { -webkit-user-select: text; user-select: text; }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            
+            transition: background-color 0.3s, color 0.3s;
+            position: relative;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* BACKGROUND GLOWS */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        body::before { top: -50px; left: -50px; background-color: rgba(59, 130, 246, 0.4); }
+        body::after { top: 30%; right: -50px; background-color: rgba(139, 92, 246, 0.3); }
+
+        /* BOTTOM NAVIGATION */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: var(--card-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-color);
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 12px 0 calc(20px + env(safe-area-inset-bottom)) 0; z-index: 900;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); text-decoration: none; font-size: 0.75rem; gap: 4px; font-weight: 500; transition: color 0.2s; }
+        .nav-item.active { color: var(--accent-blue); }
+        .nav-item svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+        .nav-item.active svg { stroke-width: 2; }
+
+        /* HEADER */
+        header { display: flex; align-items: center; padding: max(16px, env(safe-area-inset-top)) 20px 16px 20px; background-color: transparent; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        .back-btn { background: rgba(255,255,255,0.08); border: 1px solid var(--border-color); color: var(--text-main); font-size: 1rem; cursor: pointer; margin-right: 15px; width: 36px; height: 36px; border-radius: 10px; display: flex; justify-content: center; align-items: center; transition: background 0.2s; backdrop-filter: blur(5px); }
+        .back-btn:active { background: rgba(255,255,255,0.15); transform: scale(0.95); }
+        .back-btn svg { width: 20px; height: 20px; fill: currentColor; }
+        header h1 { font-size: 1.2rem; font-weight: 600; }
+
+        /* CONTENT */
+        .container { padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+        
+        .section {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+        .section h2 { font-size: 1.1rem; margin-bottom: 15px; color: var(--accent-blue); }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-muted); }
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+        }
+        input:focus { border-color: var(--accent-blue); }
+
+        /* TOGGLE SWITCH */
+        .switch-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--border-color);
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px; width: 20px;
+            left: 4px; bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--accent-blue); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* BUTTONS */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6, #60a5fa); color: #fff; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3); }
+        .btn-success { background: linear-gradient(135deg, #00e676, #34d399); color: #000; box-shadow: 0 4px 15px rgba(0, 230, 118, 0.3); }
+        .btn-outline { background-color: transparent; border: 1px solid var(--border-color); color: var(--text-main); backdrop-filter: blur(5px); }
+        .btn-danger { background: linear-gradient(135deg, #ff5252, #f87171); color: #fff; box-shadow: 0 4px 15px rgba(255, 82, 82, 0.3); }
+
+        /* TOAST */
+        .toast-container {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1000;
+            display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 400px;
+        }
+        .toast {
+            background-color: var(--card-bg); border: 1px solid var(--border-color);
+            padding: 12px 16px; border-radius: 8px; box-shadow: var(--shadow);
+            color: var(--text-main); font-size: 0.9rem;
+            display: flex; align-items: center; gap: 10px;
+            animation: slideDown 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+        }
+        .toast.success { border-left: 4px solid var(--accent-green); }
+        .toast.error { border-left: 4px solid var(--accent-red); }
+        @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+        .hidden { display: none !important; }
+        
+        .danger-zone {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: rgba(255, 82, 82, 0.1);
+            border-radius: 8px;
+            border: 1px solid var(--accent-red);
+        }
+
+        /* PRINT STYLES FOR PDF */
+        @media print {
+            body * { visibility: hidden; }
+            #printable-report, #printable-report * { visibility: visible; }
+            #printable-report { position: absolute; left: 0; top: 0; width: 100%; color: #000; background: #fff; padding: 20px; }
+            .bottom-nav, .btn, header { display: none !important; }
+            h1, h2, h3, p, div { color: #000 !important; }
+            .report-card { border: 1px solid #ccc; margin-bottom: 15px; padding: 15px; border-radius: 8px; }
+        }
+    
+        /* SAFE AREAS & NATIVE FEEL */
+        body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); animation: pageFadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes pageFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        body.fade-out { opacity: 0; transform: translateY(-10px); transition: opacity 0.25s, transform 0.25s; }
+        
+        .skeleton { background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 75%); background-size: 200% 100%; animation: skeletonLoading 1.5s infinite; color: transparent !important; border-color: transparent !important; }
+        .skeleton * { visibility: hidden; }
+        @keyframes skeletonLoading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        .nav-item:active { transform: scale(0.9); opacity: 0.7; }
+        .btn:active { opacity: 0.8; }
+
+    </style>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#050505">
+</head>
+<body>
+
+    <header>
+        <button class="back-btn" onclick="location.href='index.html'"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+        <h1>Paramètres</h1>
+    </header>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="container">
+        
+        <!-- IA Configuration -->
+        <div class="section">
+            <h2>Intelligence Artificielle (Gemini)</h2>
+            <div class="form-group">
+                <label>Clé API (Stockée en local)</label>
+                <input type="password" id="api-key" placeholder="AIzaSy...">
+            </div>
+            <button class="btn btn-primary" onclick="saveApiKey()">Enregistrer la Clé</button>
+        </div>
+
+        <!-- Personnalisation -->
+        <div class="section">
+            <h2>Personnalisation Visuelle</h2>
+            <div class="switch-container">
+                <span>Thème Sombre</span>
+                <label class="switch">
+                    <input type="checkbox" id="theme-toggle" onchange="toggleTheme()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Sauvegarde -->
+        <div class="section">
+            <h2>Sauvegarde & Rapports</h2>
+            <button class="btn btn-outline" style="margin-bottom: 10px;" onclick="generatePDF()">📄 Générer un Rapport Mensuel (PDF)</button>
+            <button class="btn btn-outline" onclick="exportJSON()">Exporter sauvegarde complète (JSON)</button>
+            <input type="file" id="import-file" class="hidden" accept=".json" onchange="importData(event)">
+            <button class="btn btn-primary" onclick="document.getElementById('import-file').click()">Importer une sauvegarde (JSON)</button>
+            <p style="font-size:0.8rem; color: var(--text-muted); margin-top:8px;">L'import JSON restaure vos portefeuilles, paris et données de montante.</p>
+        </div>
+
+        <!-- Reset -->
+        <div class="section">
+            <h2 style="color: var(--accent-red)">Zone de Danger</h2>
+            <button class="btn btn-danger" onclick="document.getElementById('reset-zone').classList.toggle('hidden')">Réinitialiser la base de données</button>
+            
+            <div id="reset-zone" class="danger-zone hidden">
+                <p style="font-size: 0.85rem; margin-bottom: 10px; color: var(--text-muted);">Tapez <b>CONFIRMER</b> pour supprimer toutes les données. Cette action est irréversible.</p>
+                <input type="text" id="reset-confirm" placeholder="Tapez CONFIRMER">
+                <button class="btn" style="background-color: var(--accent-red); color: white;" onclick="resetDB()">Supprimer Définitivement</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="printable-report" style="display: none;">
+        <!-- Injected by JS before printing -->
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Accueil</span>
+        </a>
+        <a href="historique.html" class="nav-item">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>Historique</span>
+        </a>
+        <a href="coach.html" class="nav-item">
+            <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+            <span>Coach IA</span>
+        </a>
+        <a href="parametres.html" class="nav-item active">
+            <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+            <span>Paramètres</span>
+        </a>
+    </nav>
+
+    <script src="db.js"></script>
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js');
+            });
+        }
+        
+        // NATIVE FEEL SCRIPT
+        const hapticLight = () => { if(navigator.vibrate) navigator.vibrate(15); };
+        const hapticSuccess = () => { if(navigator.vibrate) navigator.vibrate([20, 50, 20]); };
+        const hapticError = () => { if(navigator.vibrate) navigator.vibrate([50, 50, 50]); };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.nav-item, .btn, .back-btn, .fab, .card').forEach(el => {
+                el.addEventListener('click', () => hapticLight(), {passive: true});
+            });
+
+            document.querySelectorAll('a[href]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const href = link.getAttribute('href');
+                    if (href && !href.startsWith('#') && link.getAttribute('target') !== '_blank') {
+                        e.preventDefault();
+                        hapticLight();
+                        document.body.classList.add('fade-out');
+                        setTimeout(() => { window.location.href = href; }, 200);
+                    }
+                });
+            });
+        });
+
+    </script>
+    <script>
+        const showToast = (message, type = 'success') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        };
+
+        const loadSettings = async () => {
+            // Theme
+            const theme = await window.dbAPI.getSetting('theme', 'dark');
+            document.documentElement.setAttribute('data-theme', theme);
+            document.getElementById('theme-toggle').checked = (theme === 'dark');
+
+            // API Key
+            const apiKey = await window.dbAPI.getSetting('api_key', '');
+            document.getElementById('api-key').value = apiKey;
+        };
+
+        const saveApiKey = async () => {
+            const key = document.getElementById('api-key').value;
+            await window.dbAPI.setSetting('api_key', key);
+            showToast("Clé API enregistrée avec succès");
+        };
+
+        const toggleTheme = async () => {
+            const isDark = document.getElementById('theme-toggle').checked;
+            const newTheme = isDark ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            await window.dbAPI.setSetting('theme', newTheme);
+            showToast("Thème mis à jour");
+        };
+
+        const exportJSON = async () => {
+            try {
+                const bankrolls = await window.dbAPI.getBankrolls();
+                const paris = await window.dbAPI.getAllParis();
+
+                // Fetch montante paliers for each montante bankroll
+                const montantes = [];
+                for (const br of bankrolls) {
+                    if (br.type === 'montante') {
+                        const palier = await window.dbAPI.getMontantePalier(br.id);
+                        if (palier) montantes.push(palier);
+                    }
+                }
+
+                const backup = {
+                    version: 1,
+                    exportDate: new Date().toISOString(),
+                    bankrolls,
+                    paris,
+                    montantes_paliers: montantes
+                };
+
+                const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `BettingMaster_Backup_${new Date().toISOString().split('T')[0]}.json`;
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showToast('Sauvegarde exportée avec succès');
+            } catch (e) {
+                console.error(e);
+                showToast("Erreur lors de l'export", 'error');
+            }
+        };
+
+        const generatePDF = async () => {
+            const container = document.getElementById('printable-report');
+            try {
+                const bankrolls = await window.dbAPI.getBankrolls();
+                const paris = await window.dbAPI.getAllParis();
+                
+                let totalCapital = 0;
+                let totalProfit = 0;
+                let betsWon = 0;
+                let betsTotal = 0;
+
+                bankrolls.forEach(br => {
+                    totalCapital += br.capitalActuel;
+                    totalProfit += (br.capitalActuel - br.capitalInitial);
+                });
+
+                paris.forEach(p => {
+                    if(p.statut === 'gagne') betsWon++;
+                    if(p.statut !== 'en_cours') betsTotal++;
+                });
+                
+                const winrate = betsTotal > 0 ? ((betsWon/betsTotal)*100).toFixed(1) : 0;
+                const d = new Date();
+
+                let html = `
+                    <h1 style="text-align:center; border-bottom: 2px solid #000; padding-bottom:10px;">Betting Master - Rapport Mensuel</h1>
+                    <p style="text-align:right;">Date : ${d.toLocaleDateString('fr-FR')}</p>
+                    
+                    <h2>Résumé Global</h2>
+                    <div class="report-card">
+                        <p><strong>Capital Total Actuel :</strong> ${totalCapital.toFixed(2)}</p>
+                        <p><strong>Bénéfice Net Global :</strong> ${totalProfit > 0 ? '+'+totalProfit.toFixed(2) : totalProfit.toFixed(2)}</p>
+                        <p><strong>Taux de réussite global :</strong> ${winrate}% (${betsWon}/${betsTotal})</p>
+                    </div>
+
+                    <h2>Détails des Portefeuilles</h2>
+                `;
+
+                bankrolls.forEach(br => {
+                    html += `
+                        <div class="report-card">
+                            <h3>${br.nom} (${br.type.toUpperCase()}) ${br.estArchive ? '[ARCHIVÉ]' : ''}</h3>
+                            <p>Départ : ${br.capitalInitial.toFixed(2)} ${br.devise}</p>
+                            <p>Actuel : ${br.capitalActuel.toFixed(2)} ${br.devise}</p>
+                            <p>Bénéfice : ${(br.capitalActuel - br.capitalInitial).toFixed(2)} ${br.devise}</p>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+                container.style.display = 'block';
+                
+                window.print();
+                
+                // Hide after print dialogue closes
+                setTimeout(() => { container.style.display = 'none'; }, 1000);
+
+            } catch (e) {
+                console.error(e);
+                showToast("Erreur de génération", "error");
+            }
+        };
+
+        const importData = async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const text = await file.text();
+                const backup = JSON.parse(text);
+
+                if (!backup.bankrolls || !backup.paris) {
+                    showToast('Fichier invalide : structure non reconnue', 'error');
+                    return;
+                }
+
+                showToast('Restauration en cours...');
+
+                await window.dbAPI.importFullBackup(backup);
+
+                showToast('Sauvegarde restaurée avec succès ! Rechargement...');
+                setTimeout(() => location.reload(), 1500);
+            } catch (e) {
+                console.error(e);
+                showToast('Fichier JSON invalide ou erreur d\'import', 'error');
+            }
+            // Reset file input
+            event.target.value = '';
+        };
+
+        const resetDB = async () => {
+            const confirmTxt = document.getElementById('reset-confirm').value;
+            if (confirmTxt === 'CONFIRMER') {
+                try {
+                    await window.dbAPI.resetDB();
+                    showToast("Base de données réinitialisée. Rechargement...");
+                    setTimeout(() => location.reload(), 2000);
+                } catch(e) {
+                    showToast("Erreur lors de la réinitialisation", "error");
+                }
+            } else {
+                showToast("Veuillez taper CONFIRMER pour valider", "error");
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', loadSettings);
+    </script>
+</body>
+</html>
