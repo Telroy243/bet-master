@@ -179,14 +179,25 @@
         }
 
         .card-body {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            margin-bottom: 12px;
-        }
-        .balance { font-size: 1.8rem; font-weight: 700; }
-        .balance-info { text-align: right; font-size: 0.85rem; color: var(--text-muted); }
-        
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 12px;
+    flex-wrap: wrap; /* 1. Permet de passer à la ligne proprement si l'écran est trop étroit */
+    gap: 8px;        /* 2. Crée une zone de sécurité pour empêcher les textes de se toucher */
+}
+.balance { 
+    font-size: 1.55rem; /* 3. Légèrement réduit (de 1.8rem) pour s'adapter aux longs montants + devises */
+    font-weight: 700; 
+}
+.balance-info { 
+    text-align: right; 
+    font-size: 0.8rem;  /* 4. Ajusté pour une meilleure hiérarchie visuelle */
+    color: var(--text-muted);
+    line-height: 1.3;
+    margin-left: auto;  /* 5. Astuce : force l'alignement à droite même si le bloc est poussé à la ligne */
+}
+
         /* PROGRESS BAR */
         .progress-container { width: 100%; margin-top: 10px; }
         .progress-bar-bg {
